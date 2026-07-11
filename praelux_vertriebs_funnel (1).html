@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="de" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PraeLux | Interaktiver Finanz-Funnel</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome für Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            dark: '#0a0f1d', /* Noch tieferes, moderneres Blau */
+                            card: '#161e31',
+                            gold: '#eab308', /* Knalligeres Gold für mehr Conversion-Fokus */
+                            goldglow: 'rgba(234, 179, 8, 0.3)',
+                            light: '#f8fafc'
+                        }
+                    },
+                    fontFamily: {
+                        serif: ['Playfair Display', 'serif'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'], /* Modernere Sans-Serif für bessere Lesbarkeit beim Scannen */
+                    },
+                    animation: {
+                        'float': 'float 6s ease-in-out infinite',
+                        'pulse-slow': 'pulse 4s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-15px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body { background-color: #0a0f1d; color: #f8fafc; overflow-x: hidden; }
+        
+        .step-hidden { display: none; opacity: 0; }
+        .step-active { display: block; animation: slideUpFade 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        
+        @keyframes slideUpFade {
+            from { opacity: 0; transform: translateY(30px) scale(0.95); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        /* Custom Range Slider Styling für das verspielte Element */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 28px;
+            width: 28px;
+            border-radius: 50%;
+            background: #eab308;
+            cursor: pointer;
+            margin-top: -10px;
+            box-shadow: 0 0 15px rgba(234, 179, 8, 0.6);
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #2d3748;
+            border-radius: 4px;
+        }
+        input[type=range]:focus { outline: none; }
+
+        /* Glassmorphism Cards */
+        .glass-card {
+            background: rgba(22, 30, 49, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .interactive-card:hover {
+            border-color: #eab308;
+            background: rgba(234, 179, 8, 0.05);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(234, 179, 8, 0.15);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-brand-gold selection:text-brand-dark">
+
+    <!-- Ambient Background Effects -->
+    <div class="fixed top-0 left-0 w-full h-full overflow-hidden -z-10 pointer-events-none">
+        <div class="absolute top-[-10%] left-[-10%] w-96 h-96 bg-brand-gold rounded-full mix-blend-screen filter blur-[150px] opacity-20 animate-pulse-slow"></div>
+        <div class="absolute bottom-[20%] right-[-10%] w-[30rem] h-[30rem] bg-blue-600 rounded-full mix-blend-screen filter blur-[150px] opacity-20 animate-pulse-slow" style="animation-delay: 2s;"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="glass-card sticky top-0 z-50 border-b border-gray-800">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-brand-gold to-yellow-600 flex items-center justify-center shadow-[0_0_15px_rgba(234,179,8,0.4)]">
+                    <i class="fa-solid fa-chess-knight text-brand-dark text-xl"></i>
+                </div>
+                <div>
+                    <h1 class="text-xl font-serif font-bold tracking-wider">PRAELUX</h1>
+                </div>
+            </div>
+            <div class="hidden md:flex gap-4 items-center">
+                <div class="px-3 py-1 rounded-full bg-green-500/10 border border-green-500/20 text-green-400 text-xs font-bold flex items-center gap-2">
+                    <span class="relative flex h-2 w-2">
+                      <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
+                    </span>
+                    1.000+ Mandanten
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Hero & Interactive Calculator Section -->
+    <section class="py-12 lg:py-20 relative">
+        <div class="container mx-auto px-6 grid lg:grid-cols-2 gap-16 items-center">
+            
+            <!-- Left: Punchy Copy -->
+            <div class="space-y-8 z-10">
+                <div class="inline-block px-4 py-2 rounded-full border border-brand-gold/30 bg-brand-gold/10 text-brand-gold font-bold text-sm tracking-wider uppercase backdrop-blur-sm">
+                    Finanzrenaissance 2.0
+                </div>
+                <h2 class="text-5xl md:text-6xl font-sans font-extrabold leading-tight tracking-tight">
+                    Lass dein Geld arbeiten.<br>
+                    <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand-gold to-yellow-300 font-serif italic font-normal">Nicht umgekehrt.</span>
+                </h2>
+                <p class="text-gray-400 text-lg md:text-xl max-w-lg leading-relaxed">
+                    Der Durchschnitts-Deutsche spart auf dem Girokonto und verliert täglich durch Inflation. Wir drehen den Spieß um. Spiel mit dem Regler und sieh selbst, was möglich ist.
+                </p>
+                
+                <div class="flex flex-wrap gap-4 pt-4">
+                    <button onclick="scrollToFunnel()" class="bg-brand-gold text-brand-dark font-bold py-4 px-8 rounded-xl text-lg hover:bg-yellow-400 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-[0_10px_30px_rgba(234,179,8,0.4)] flex items-center gap-3 group">
+                        Strategie-Session starten
+                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: The Gamified Calculator -->
+            <div class="glass-card rounded-3xl p-8 border border-gray-700 shadow-2xl relative z-10 animate-float">
+                <div class="absolute -top-4 -right-4 bg-red-500 text-white text-xs font-bold px-3 py-1 rounded-full transform rotate-12 shadow-lg">
+                    Eye-Opener 👀
+                </div>
+                
+                <h3 class="text-2xl font-bold mb-6 flex items-center gap-3">
+                    <i class="fa-solid fa-calculator text-brand-gold"></i> Dein Potenzial-Rechner
+                </h3>
+                
+                <!-- Slider 1 -->
+                <div class="mb-8">
+                    <div class="flex justify-between mb-2">
+                        <label class="text-sm text-gray-400 font-semibold">Monatliche Sparrate</label>
+                        <span class="text-brand-gold font-bold text-xl"><span id="rate-val">250</span> €</span>
+                    </div>
+                    <input type="range" id="rate-slider" min="50" max="2000" step="50" value="250" oninput="updateCalculator()">
+                </div>
+
+                <!-- Slider 2 -->
+                <div class="mb-10">
+                    <div class="flex justify-between mb-2">
+                        <label class="text-sm text-gray-400 font-semibold">Anlagehorizont (Jahre)</label>
+                        <span class="text-brand-gold font-bold text-xl"><span id="years-val">15</span> Jahre</span>
+                    </div>
+                    <input type="range" id="years-slider" min="5" max="40" step="1" value="15" oninput="updateCalculator()">
+                </div>
+
+                <!-- Results -->
+                <div class="bg-brand-dark/80 rounded-2xl p-6 border border-gray-800 relative overflow-hidden">
+                    <!-- Progress Bar Background effect -->
+                    <div class="absolute bottom-0 left-0 h-1 bg-gradient-to-r from-red-500 via-yellow-500 to-green-500 w-full opacity-50"></div>
+                    
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <p class="text-xs text-gray-500 uppercase tracking-wider mb-1">0815 Sparbuch (0%)</p>
+                            <p class="text-2xl font-bold text-gray-300" id="result-sparbuch">45.000 €</p>
+                            <p class="text-[0.65rem] text-red-400 mt-1"><i class="fa-solid fa-arrow-down"></i> Kaufkraftverlust</p>
+                        </div>
+                        <div>
+                            <p class="text-xs text-brand-gold uppercase tracking-wider mb-1">PraeLux Portfolio (~7%)</p>
+                            <p class="text-3xl font-bold text-white transition-all duration-300 transform" id="result-praelux">79.235 €</p>
+                            <p class="text-[0.65rem] text-green-400 mt-1"><i class="fa-solid fa-arrow-up"></i> +<span id="result-diff">34.235</span> € Gewinne</p>
+                        </div>
+                    </div>
+                </div>
+                <p class="text-center text-xs text-gray-500 mt-4 italic">*Beispielrechnung vor Steuern. Keine Anlageberatung.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gamified Funnel Section -->
+    <section id="funnel-section" class="py-24 relative">
+        <!-- Divider Line -->
+        <div class="absolute top-0 left-1/2 transform -translate-x-1/2 w-px h-24 bg-gradient-to-b from-transparent via-brand-gold to-transparent"></div>
+        
+        <div class="container mx-auto px-6 max-w-4xl relative z-10">
+            
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-5xl font-serif font-bold mb-4">Bereit für den nächsten Schritt?</h2>
+                <p class="text-gray-400 text-lg">3 Klicks bis zu deiner maßgeschneiderten Strategie.</p>
+            </div>
+
+            <div class="glass-card rounded-3xl p-6 md:p-12 shadow-2xl relative overflow-hidden">
+                <!-- Glare effect -->
+                <div class="absolute top-[-50%] left-[-50%] w-[200%] h-[200%] bg-gradient-to-br from-white/5 to-transparent transform rotate-45 pointer-events-none"></div>
+
+                <!-- Dynamic Progress Indicator -->
+                <div class="flex justify-between items-center mb-10 relative">
+                    <div class="absolute left-0 top-1/2 w-full h-1 bg-gray-800 -translate-y-1/2 z-0 rounded-full"></div>
+                    <div id="progress-fill" class="absolute left-0 top-1/2 h-1 bg-brand-gold -translate-y-1/2 z-0 rounded-full transition-all duration-500" style="width: 25%"></div>
+                    
+                    <div class="w-10 h-10 rounded-full bg-brand-gold text-brand-dark font-bold flex items-center justify-center z-10 shadow-[0_0_10px_rgba(234,179,8,0.5)] transition-all duration-300" id="dot-1">1</div>
+                    <div class="w-10 h-10 rounded-full bg-gray-800 text-gray-500 font-bold flex items-center justify-center z-10 transition-all duration-300" id="dot-2">2</div>
+                    <div class="w-10 h-10 rounded-full bg-gray-800 text-gray-500 font-bold flex items-center justify-center z-10 transition-all duration-300" id="dot-3">3</div>
+                    <div class="w-10 h-10 rounded-full bg-gray-800 text-gray-500 font-bold flex items-center justify-center z-10 transition-all duration-300" id="dot-4"><i class="fa-solid fa-check"></i></div>
+                </div>
+
+                <div id="quiz-container" class="relative">
+                    
+                    <!-- Step 1: Visual Goal Cards -->
+                    <div id="step-1" class="step-active">
+                        <h3 class="text-2xl md:text-3xl font-bold mb-8 text-center">Was ist dein größter Pain-Point aktuell?</h3>
+                        <div class="grid md:grid-cols-3 gap-6">
+                            <!-- Card 1 -->
+                            <div onclick="nextStep(2)" class="interactive-card glass-card rounded-2xl p-6 cursor-pointer text-center group transition-all duration-300">
+                                <div class="w-16 h-16 mx-auto bg-gray-800 rounded-full flex items-center justify-center mb-4 group-hover:bg-brand-gold group-hover:text-brand-dark transition-colors duration-300">
+                                    <i class="fa-solid fa-piggy-bank text-2xl text-gray-400 group-hover:text-brand-dark"></i>
+                                </div>
+                                <h4 class="font-bold text-lg mb-2 text-white">Struktur fehlt</h4>
+                                <p class="text-sm text-gray-400">"Am Ende des Monats bleibt irgendwie nichts übrig."</p>
+                            </div>
+                            <!-- Card 2 -->
+                            <div onclick="nextStep(2)" class="interactive-card glass-card rounded-2xl p-6 cursor-pointer text-center group transition-all duration-300">
+                                <div class="w-16 h-16 mx-auto bg-gray-800 rounded-full flex items-center justify-center mb-4 group-hover:bg-brand-gold group-hover:text-brand-dark transition-colors duration-300">
+                                    <i class="fa-solid fa-chart-line text-2xl text-gray-400 group-hover:text-brand-dark"></i>
+                                </div>
+                                <h4 class="font-bold text-lg mb-2 text-white">Inflation frisst Geld</h4>
+                                <p class="text-sm text-gray-400">"Ich habe Rücklagen, aber sie liegen tot auf dem Konto."</p>
+                            </div>
+                            <!-- Card 3 -->
+                            <div onclick="nextStep(2)" class="interactive-card glass-card rounded-2xl p-6 cursor-pointer text-center group transition-all duration-300">
+                                <div class="w-16 h-16 mx-auto bg-gray-800 rounded-full flex items-center justify-center mb-4 group-hover:bg-brand-gold group-hover:text-brand-dark transition-colors duration-300">
+                                    <i class="fa-solid fa-shield-halved text-2xl text-gray-400 group-hover:text-brand-dark"></i>
+                                </div>
+                                <h4 class="font-bold text-lg mb-2 text-white">Existenzangst</h4>
+                                <p class="text-sm text-gray-400">"Was passiert, wenn ich morgen berufsunfähig werde?"</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Interactive Surplus Slider -->
+                    <div id="step-2" class="step-hidden">
+                        <h3 class="text-2xl md:text-3xl font-bold mb-4 text-center">Wie hoch ist dein monatlicher Überschuss?</h3>
+                        <p class="text-gray-400 text-center mb-12">Sei ehrlich zu dir selbst. Das ist das Fundament.</p>
+                        
+                        <div class="max-w-xl mx-auto bg-gray-900/50 p-8 rounded-2xl border border-gray-700 text-center">
+                            <div class="text-5xl font-extrabold text-brand-gold mb-6 drop-shadow-[0_0_10px_rgba(234,179,8,0.3)]">
+                                <span id="quiz-surplus-val">300</span> €
+                            </div>
+                            <input type="range" id="quiz-surplus-slider" min="0" max="2000" step="50" value="300" oninput="updateSurplusDisplay()">
+                            
+                            <div class="flex justify-between text-xs text-gray-500 mt-3 font-bold uppercase tracking-widest">
+                                <span>0€ (Brauche Hilfe)</span>
+                                <span>> 2000€ (Vollgas)</span>
+                            </div>
+                        </div>
+                        
+                        <div class="flex justify-between items-center mt-12 max-w-xl mx-auto">
+                            <button onclick="prevStep(1)" class="text-gray-400 hover:text-white transition flex items-center gap-2">
+                                <i class="fa-solid fa-arrow-left"></i> Zurück
+                            </button>
+                            <button onclick="nextStep(3)" class="bg-brand-gold text-brand-dark font-bold py-3 px-8 rounded-xl hover:bg-yellow-400 transition-all transform hover:scale-105 shadow-lg">
+                                Weiter geht's <i class="fa-solid fa-arrow-right ml-2"></i>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Emotional Risk Check -->
+                    <div id="step-3" class="step-hidden">
+                        <h3 class="text-2xl md:text-3xl font-bold mb-4 text-center">Stell dir vor: Crash am Markt (-20%).</h3>
+                        <p class="text-gray-400 text-center mb-8">Was sagt dein Bauchgefühl?</p>
+                        
+                        <div class="grid gap-4 max-w-2xl mx-auto">
+                            <button onclick="nextStep(4)" class="w-full text-left p-5 glass-card interactive-card rounded-xl border border-gray-700 transition flex items-center justify-between group">
+                                <div class="flex items-center gap-4">
+                                    <div class="text-3xl group-hover:scale-125 transition-transform">😰</div>
+                                    <div>
+                                        <div class="font-bold text-white text-lg">Panik! Ich verkaufe alles.</div>
+                                        <div class="text-sm text-gray-400">Volle Sicherheit gewünscht.</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-gray-600 group-hover:text-brand-gold"></i>
+                            </button>
+                            
+                            <button onclick="nextStep(4)" class="w-full text-left p-5 glass-card interactive-card rounded-xl border border-gray-700 transition flex items-center justify-between group">
+                                <div class="flex items-center gap-4">
+                                    <div class="text-3xl group-hover:scale-125 transition-transform">🧘‍♂️</div>
+                                    <div>
+                                        <div class="font-bold text-white text-lg">Ich atme durch und warte ab.</div>
+                                        <div class="text-sm text-gray-400">Gesunder Mix aus Risiko & Sicherheit.</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-gray-600 group-hover:text-brand-gold"></i>
+                            </button>
+
+                            <button onclick="nextStep(4)" class="w-full text-left p-5 glass-card interactive-card rounded-xl border border-gray-700 transition flex items-center justify-between group">
+                                <div class="flex items-center gap-4">
+                                    <div class="text-3xl group-hover:scale-125 transition-transform">🤑</div>
+                                    <div>
+                                        <div class="font-bold text-white text-lg">Schlussverkauf! Ich kaufe nach.</div>
+                                        <div class="text-sm text-gray-400">Voller Fokus auf Rendite.</div>
+                                    </div>
+                                </div>
+                                <i class="fa-solid fa-chevron-right text-gray-600 group-hover:text-brand-gold"></i>
+                            </button>
+                        </div>
+                        <div class="text-center mt-8">
+                            <button onclick="prevStep(2)" class="text-gray-400 hover:text-white transition inline-flex items-center gap-2">
+                                <i class="fa-solid fa-arrow-left"></i> Zurück
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Step 4: High-Converting Lead Capture -->
+                    <div id="step-4" class="step-hidden">
+                        <div class="text-center max-w-xl mx-auto">
+                            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-green-500/20 text-green-400 mb-6 text-3xl shadow-[0_0_20px_rgba(34,197,94,0.3)]">
+                                <i class="fa-solid fa-unlock-keyhole"></i>
+                            </div>
+                            <h3 class="text-3xl md:text-4xl font-serif font-bold mb-4 text-white">Dein Profil steht.</h3>
+                            <p class="text-gray-400 mb-8">Trage dich ein, um dein kostenloses 1:1 Strategiegespräch zu sichern. Keine versteckten Kosten, 100% transparent.</p>
+                            
+                            <form onsubmit="submitForm(event)" class="space-y-5 text-left">
+                                <div class="grid md:grid-cols-2 gap-5">
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Vorname</label>
+                                        <input type="text" required class="w-full px-5 py-4 rounded-xl bg-gray-900 border border-gray-700 text-white focus:ring-2 focus:ring-brand-gold focus:border-brand-gold outline-none transition" placeholder="Dein Vorname">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Nachname</label>
+                                        <input type="text" required class="w-full px-5 py-4 rounded-xl bg-gray-900 border border-gray-700 text-white focus:ring-2 focus:ring-brand-gold focus:border-brand-gold outline-none transition" placeholder="Dein Nachname">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">E-Mail</label>
+                                    <input type="email" required class="w-full px-5 py-4 rounded-xl bg-gray-900 border border-gray-700 text-white focus:ring-2 focus:ring-brand-gold focus:border-brand-gold outline-none transition" placeholder="mail@example.com">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-bold text-gray-400 uppercase tracking-wider mb-2">Handynummer</label>
+                                    <input type="tel" required class="w-full px-5 py-4 rounded-xl bg-gray-900 border border-gray-700 text-white focus:ring-2 focus:ring-brand-gold focus:border-brand-gold outline-none transition" placeholder="+49 160 ...">
+                                </div>
+                                
+                                <button type="submit" class="w-full bg-gradient-to-r from-brand-gold to-yellow-500 text-brand-dark font-black text-lg py-5 rounded-xl mt-4 hover:shadow-[0_0_25px_rgba(234,179,8,0.5)] transition-all duration-300 flex justify-center items-center gap-3 transform hover:scale-[1.02]">
+                                    Termin sichern & Durchstarten <i class="fa-solid fa-rocket"></i>
+                                </button>
+                                
+                                <div class="text-center text-xs text-gray-500 flex items-center justify-center gap-2 mt-4">
+                                    <i class="fa-solid fa-lock"></i> 100% DSGVO-konform verschlüsselt
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // --- 1. Zinseszins-Rechner Logik ---
+        function formatMoney(amount) {
+            return Math.round(amount).toLocaleString('de-DE') + ' €';
+        }
+
+        function updateCalculator() {
+            const rate = parseInt(document.getElementById('rate-slider').value);
+            const years = parseInt(document.getElementById('years-slider').value);
+            
+            // Update Labels
+            document.getElementById('rate-val').innerText = rate;
+            document.getElementById('years-val').innerText = years;
+
+            // Calculate Sparbuch (0% Zinsen)
+            const totalSparbuch = rate * 12 * years;
+            
+            // Calculate PraeLux Portfolio (approx. 7% p.a. compound interest)
+            let totalPraeLux = 0;
+            const interestRate = 1.07;
+            const yearlyContribution = rate * 12;
+            
+            for(let i = 0; i < years; i++) {
+                totalPraeLux = (totalPraeLux + yearlyContribution) * interestRate;
+            }
+
+            const diff = totalPraeLux - totalSparbuch;
+
+            // Update DOM with simple animation effect
+            const resultPraeluxEl = document.getElementById('result-praelux');
+            resultPraeluxEl.style.transform = 'scale(1.1)';
+            resultPraeluxEl.style.color = '#eab308';
+            
+            setTimeout(() => {
+                resultPraeluxEl.innerText = formatMoney(totalPraeLux);
+                document.getElementById('result-sparbuch').innerText = formatMoney(totalSparbuch);
+                document.getElementById('result-diff').innerText = formatMoney(diff).replace(' €', '');
+                
+                resultPraeluxEl.style.transform = 'scale(1)';
+                resultPraeluxEl.style.color = 'white';
+            }, 150);
+        }
+
+        // Initialize Calculator on load
+        updateCalculator();
+
+        // --- 2. Funnel / Quiz Logik ---
+        function scrollToFunnel() {
+            document.getElementById('funnel-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function updateSurplusDisplay() {
+            const val = document.getElementById('quiz-surplus-slider').value;
+            document.getElementById('quiz-surplus-val').innerText = val;
+        }
+
+        function nextStep(step) {
+            // Hide all
+            document.querySelectorAll('#quiz-container > div').forEach(el => {
+                el.classList.remove('step-active');
+                el.classList.add('step-hidden');
+            });
+            
+            // Show target
+            const target = document.getElementById('step-' + step);
+            target.classList.remove('step-hidden');
+            // Trigger reflow for animation
+            void target.offsetWidth; 
+            target.classList.add('step-active');
+
+            // Update Progress Bar & Dots
+            document.getElementById('progress-fill').style.width = ((step - 1) * 33.33) + '%';
+            
+            for(let i=1; i<=4; i++) {
+                const dot = document.getElementById('dot-' + i);
+                if(i <= step) {
+                    dot.classList.remove('bg-gray-800', 'text-gray-500');
+                    dot.classList.add('bg-brand-gold', 'text-brand-dark', 'shadow-[0_0_10px_rgba(234,179,8,0.5)]');
+                } else {
+                    dot.classList.add('bg-gray-800', 'text-gray-500');
+                    dot.classList.remove('bg-brand-gold', 'text-brand-dark', 'shadow-[0_0_10px_rgba(234,179,8,0.5)]');
+                }
+            }
+        }
+
+        function prevStep(step) {
+            nextStep(step);
+        }
+
+        function submitForm(event) {
+            event.preventDefault();
+            
+            // Success State UI
+            const container = document.getElementById('step-4');
+            container.innerHTML = `
+                <div class="text-center animate-active">
+                    <div class="w-24 h-24 bg-brand-gold text-brand-dark rounded-full flex items-center justify-center mx-auto mb-8 text-5xl shadow-[0_0_30px_rgba(234,179,8,0.6)] transform scale-110 transition-transform duration-500">
+                        <i class="fa-solid fa-handshake"></i>
+                    </div>
+                    <h4 class="text-4xl font-serif font-bold mb-4 text-white">Stark. Willkommen im Team.</h4>
+                    <p class="text-gray-400 mb-8 text-lg">Deine Anfrage liegt jetzt sicher bei uns auf dem Tisch. Wir prüfen deine Angaben und rufen dich in Kürze an.</p>
+                    
+                    <div class="bg-gray-900 border border-gray-700 p-6 rounded-2xl text-left shadow-lg relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-brand-gold"></div>
+                        <h5 class="text-white font-bold mb-2 flex items-center gap-2"><i class="fa-solid fa-lightbulb text-brand-gold"></i> Nächster Schritt für dich:</h5>
+                        <p class="text-sm text-gray-400">Lehn dich zurück. Wenn du den Prozess beschleunigen willst, such dir schon mal deine letzten Gehaltsabrechnungen zusammen. Wir werden sie brauchen, um die Mathematik für dich arbeiten zu lassen.</p>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('progress-fill').style.width = '100%';
+        }
+    </script>
+</body>
+</html>
